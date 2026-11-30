@@ -117,15 +117,16 @@ class MainScene extends Scene {
 
         y += 40;
 
-        // Every sound belongs to a mixer group (0 by default).
-        // Muting the mixer silences sound effects and music at once.
+        // Every sound plays on a bus, and every bus plays into the
+        // master bus. Muting the master bus silences sound effects and
+        // music at once: the music keeps playing meanwhile, and is heard
+        // again, where it is by then, when the bus is unmuted.
 
         var muteButton = new UiButton('Mute all: OFF', 200);
         muteButton.pos(x, y);
         muteButton.onClick(this, () -> {
-            var mixer = audio.mixer(0);
-            mixer.mute = !mixer.mute;
-            muteButton.content = mixer.mute ? 'Mute all: ON' : 'Mute all: OFF';
+            audio.master.mute = !audio.master.mute;
+            muteButton.content = audio.master.mute ? 'Mute all: ON' : 'Mute all: OFF';
         });
         add(muteButton);
 

@@ -1,5 +1,6 @@
 package;
 
+import ceramic.AudioBus;
 import ceramic.Color;
 import ceramic.KeyCode;
 import ceramic.LowPassFilter;
@@ -24,6 +25,8 @@ class MainScene extends Scene {
     var musicSound:Sound;
 
     var musicPlayer:SoundPlayer = null;
+
+    var musicBus:AudioBus;
 
     var lowPass:LowPassFilter;
 
@@ -52,14 +55,16 @@ class MainScene extends Scene {
         musicSound = Synth.music();
 
         // Audio filters process a whole bus. Here, the music plays on
-        // bus 1 and the low-pass filter is added to that same bus, so the
-        // blip sound effect (played on the default bus 0) always stays
-        // unfiltered. The filter is added ONCE and stays on the bus: when
-        // not engaged, its params are simply set to neutral values (see
-        // resetFilter() below), which make it transparent.
+        // its own bus and the low-pass filter is added to that same bus,
+        // so the blip sound effect (played on the master bus, like any
+        // sound that was not given a bus) always stays unfiltered. The
+        // filter is added ONCE and stays on the bus: when not engaged, its
+        // params are simply set to neutral values (see resetFilter()
+        // below), which make it transparent.
+        musicBus = audio.createBus('music');
         lowPass = new LowPassFilter();
         resetFilter();
-        audio.addFilter(lowPass, 1);
+        musicBus.addFilter(lowPass);
 
         bg = new Quad();
         bg.size(width, height);
@@ -129,7 +134,7 @@ class MainScene extends Scene {
             // First tap: start the music. (On web, audio can only start
             // after a user interaction anyway.)
             // play(position, loop, volume, pan, pitch, bus)
-            musicPlayer = musicSound.play(0, true, 0.5, null, null, 1);
+            musicPlayer = musicSound.play(0, true, 0.5, null, null, musicBus);
             updateStatus();
             return;
         }
@@ -207,7 +212,7 @@ class MainScene extends Scene {
             statusText.content =
                 'Hold & drag to sweep the low-pass filter\n' +
                 'left/right: cutoff  -  up/down: resonance\n' +
-                'B: play a blip on bus 0 (never filtered)';
+                'B: play a blip on the master bus (never filtered)';
         }
 
     }
